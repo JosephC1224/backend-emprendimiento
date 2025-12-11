@@ -15,4 +15,7 @@ public interface IPedidoService {
     
     // Este método contendrá la lógica transaccional principal
     void procesarCompraExitosa(Pedido pedido);
+
+    //Historial
+    List<Pedido> findByAsistenteId(Long asistenteId);
 }

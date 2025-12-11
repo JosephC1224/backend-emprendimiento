@@ -2,6 +2,7 @@ package com.project007.service;
 
 import com.project007.entity.Evento;
 import com.project007.entity.Permiso;
+import com.project007.entity.Usuario;
 import com.project007.entity.TipoEntrada;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -56,6 +57,22 @@ public class EventoService implements IEventoService {
     @Override
     public Optional<Evento> findById(Long id) {
         return Optional.ofNullable(em.find(Evento.class, id));
+    }
+
+    @Override
+    public List<Evento> findByOrganizadorId(Long organizadorId) {
+        return em.createQuery("SELECT e FROM Evento e WHERE e.organizador.id = :id", Evento.class)
+                 .setParameter("id", organizadorId)
+                 .getResultList();
+    }
+
+    @Override
+    public List<Usuario> findAsistentesByEventoId(Long eventoId) {
+        return em.createQuery(
+            "SELECT DISTINCT e.asistente FROM Entrada e WHERE e.tipoEntrada.evento.id = :eventoId", 
+            Usuario.class)
+            .setParameter("eventoId", eventoId)
+            .getResultList();
     }
 
     @Override

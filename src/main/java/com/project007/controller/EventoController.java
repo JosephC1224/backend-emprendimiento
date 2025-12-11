@@ -6,6 +6,9 @@ import com.project007.entity.Evento;
 import com.project007.entity.Usuario;
 import com.project007.service.IEventoService;
 import com.project007.service.IUserService;
+import java.util.Map;
+import java.util.stream.Collectors;
+import java.math.BigDecimal;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -58,6 +61,43 @@ public class EventoController {
         return getEventoService().findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/{id}/analytics")
+    public ResponseEntity<?> obtenerAnalytics(@PathVariable Long id) {
+        return getEventoService().findById(id)
+            .map(evento -> {
+                //calcular total
+                long totalEntradasVendidas = evento.getTiposDeEntrada().stream()
+                        .mapToLong(com.project007.entity.TipoEntrada::getCantidadVendida)
+                        .sum();
+                
+                //calcular ingresos
+                BigDecimal totalIngresos = evento.getTiposDeEntrada().stream()
+                        .map(t -> t.getPrecio().multiply(BigDecimal.valueOf(t.getCantidadVendida())))
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+                //por tipo de entrada
+                Map<String, Integer> ventasPorTipo = evento.getTiposDeEntrada().stream()
+                        .collect(Collectors.toMap(
+                                com.project007.entity.TipoEntrada::getNombre,
+                                com.project007.entity.TipoEntrada::getCantidadVendida
+                        ));
+
+                return ResponseEntity.ok(Map.of(
+                    "evento", evento.getNombre(),
+                    "totalEntradasVendidas", totalEntradasVendidas,
+                    "totalIngresos", totalIngresos,
+                    "desglosePorTipo", ventasPorTipo
+                ));
+            })
+            .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/{id}/asistentes")
+    public ResponseEntity<List<Usuario>> obtenerAsistentes(@PathVariable Long id) {
+        List<Usuario> asistentes = getEventoService().findAsistentesByEventoId(id);
+        return ResponseEntity.ok(asistentes);
     }
 
     @DeleteMapping("/{id}")

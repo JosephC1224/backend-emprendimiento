@@ -91,6 +91,13 @@ public class PedidoService implements IPedidoService {
     }
 
     @Override
+    public List<Pedido> findByAsistenteId(Long asistenteId) {
+        return em.createQuery("SELECT p FROM Pedido p WHERE p.asistente.id = :id", Pedido.class)
+                 .setParameter("id", asistenteId)
+                 .getResultList();
+    }
+
+    @Override
     public void procesarCompraExitosa(Pedido pedido) {
         // La lógica principal se ha consolidado en el método crearPedido para asegurar
         // que toda la operación sea atómica desde el inicio.
